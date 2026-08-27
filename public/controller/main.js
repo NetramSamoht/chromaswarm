@@ -1,0 +1,166 @@
+// Phone controller. Turns raw touches into the normalised input the protocol
+// defines. Deliberately dumb: no game rules live here.
+
+import { MSG } from '../shared/protocol.js';
+
+const joinView = document.getElementById('join');
+const pad = document.getElementById('pad');
+const ring = document.getElementById('ring');
+const nameInput = document.getElementById('name');
+const status = document.getElementById('status');
+const nameOut = document.getElementById('name-out');
+const standing = document.getElementById('standing');
+
+const SEND_HZ = 30;
+const TAP_MS = 220;
+const TAP_SLOP = 14; // px
+
+const input = { x: 0.5, y: 0.5, spread: 0.5, spin: 0, burst: 0 };
+let socket = null, me = null, dirty = true;
+
+nameInput.value = localStorage.getItem('chromaswarm.name') || '';
+
+document.getElementById('go').onclick = () => {
+  const name = nameInput.value.trim() || 'Spieler';
+  localStorage.setItem('chromaswarm.name', name);
+  connect(name);
+};
+nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('go').click(); });
+
+function connect(name) {
+  status.textContent = 'verbinde…';
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  socket = new WebSocket(`${proto}://${location.host}`);
+  socket.onopen = () => socket.send(JSON.stringify({ t: MSG.JOIN, name }));
+  socket.onclose = () => { status.textContent = 'Verbindung weg — neu laden'; pad.classList.remove('on'); joinView.classList.remove('hidden'); };
+  socket.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.t === MSG.WELCOME) {
+      me = m;
+      document.documentElement.style.setProperty('--hue', String(Math.round(m.hue * 360)));
+      nameOut.textContent = m.name;
+      joinView.classList.add('hidden');
+      pad.classList.add('on');
+      navigator.wakeLock?.request('screen').catch(() => {});
+      render();
+    }
+    if (m.t === MSG.STANDING) {
+      standing.querySelector('b').textContent = `${Math.round(m.share * 100)}%`;
+      standing.querySelector('span').textContent = m.leading ? 'in Führung' : `Platz ${m.rank}/${m.of}`;
+      standing.classList.toggle('lead', m.leading);
+      if (m.leading) navigator.vibrate?.(12);
+    }
+  };
+}
+
+// ------------------------------------------------------------------ gestures
+const touches = new Map();
+let gestureStart = null;   // { dist, angle, spread, spin }
+let downAt = 0, downX = 0, downY = 0, moved = false;
+
+const rect = () => pad.getBoundingClientRect();
+
+function setFromTouch(t) {
+  const r = rect();
+  input.x = clamp01((t.clientX - r.left) / r.width);
+  input.y = clamp01((t.clientY - r.top) / r.height);
+  dirty = true;
+}
+
+pad.addEventListener('pointerdown', (e) => {
+  pad.setPointerCapture(e.pointerId);
+  touches.set(e.pointerId, e);
+  if (touches.size === 1) {
+    downAt = performance.now(); downX = e.clientX; downY = e.clientY; moved = false;
+    setFromTouch(e);
+  } else if (touches.size === 2) {
+    const [a, b] = [...touches.values()];
+    gestureStart = {
+      dist: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+      angle: Math.atan2(b.clientY - a.clientY, b.clientX - a.clientX),
+      spread: input.spread, spin: input.spin
+    };
+  }
+  render();
+});
+
+pad.addEventListener('pointermove', (e) => {
+  if (!touches.has(e.pointerId)) return;
+  touches.set(e.pointerId, e);
+
+  if (touches.size === 1) {
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > TAP_SLOP) moved = true;
+    setFromTouch(e);
+  } else if (touches.size >= 2 && gestureStart) {
+    const [a, b] = [...touches.values()];
+    const dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    const angle = Math.atan2(b.clientY - a.clientY, b.clientX - a.clientX);
+    const r = rect();
+    // Pinch across ~half the screen covers the full spread range.
+    input.spread = clamp01(gestureStart.spread + (dist - gestureStart.dist) / (r.width * 0.55));
+    let d = angle - gestureStart.angle;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    input.spin = Math.max(-1, Math.min(1, gestureStart.spin + d / (Math.PI * 0.8)));
+    moved = true;
+    dirty = true;
+  }
+  render();
+});
+
+function up(e) {
+  if (!touches.has(e.pointerId)) return;
+  touches.delete(e.pointerId);
+  if (touches.size < 2) gestureStart = null;
+  if (touches.size === 0) {
+    const quick = performance.now() - downAt < TAP_MS;
+    if (quick && !moved) {
+      input.burst = 1;              // one-shot; the display decays it
+      dirty = true;
+      navigator.vibrate?.(8);
+      ring.animate(
+        [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+         { transform: 'translate(-50%,-50%) scale(2.2)', opacity: 0 }],
+        { duration: 420, easing: 'ease-out' }
+      );
+    }
+    // Spin is a gesture, not a state: it relaxes when you let go.
+    relaxSpin();
+  }
+  render();
+}
+pad.addEventListener('pointerup', up);
+pad.addEventListener('pointercancel', up);
+
+let relaxTimer = null;
+function relaxSpin() {
+  clearInterval(relaxTimer);
+  relaxTimer = setInterval(() => {
+    input.spin *= 0.88;
+    dirty = true;
+    if (Math.abs(input.spin) < 0.01) { input.spin = 0; clearInterval(relaxTimer); }
+  }, 60);
+}
+
+// ------------------------------------------------------------------ output
+function render() {
+  const r = rect();
+  pad.style.setProperty('--px', `${input.x * 100}%`);
+  pad.style.setProperty('--py', `${input.y * 100}%`);
+  const size = 40 + input.spread * Math.min(r.width, r.height) * 0.55;
+  ring.style.width = ring.style.height = `${size}px`;
+  ring.style.left = `${input.x * 100}%`;
+  ring.style.top = `${input.y * 100}%`;
+  ring.style.transform = `translate(-50%,-50%) rotate(${input.spin * 180}deg)`;
+  ring.style.borderStyle = Math.abs(input.spin) > 0.1 ? 'dashed' : 'solid';
+}
+
+setInterval(() => {
+  if (!dirty || !socket || socket.readyState !== 1) return;
+  socket.send(JSON.stringify({ t: MSG.INPUT, ...input }));
+  input.burst = 0;       // burst is an event, not a level
+  dirty = false;
+}, 1000 / SEND_HZ);
+
+window.addEventListener('resize', render);
+function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }

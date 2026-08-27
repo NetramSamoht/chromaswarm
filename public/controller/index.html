@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<title>chromaswarm — Controller</title>
+<style>
+  :root { color-scheme: dark; --hue: 200; }
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #05060a;
+    font: 15px/1.4 ui-sans-serif, system-ui, sans-serif; color: #e9edf5; touch-action: none; }
+
+  #join { position: fixed; inset: 0; display: grid; place-content: center; gap: 16px; padding: 24px; }
+  #join.hidden { display: none; }
+  input[type=text] { font: inherit; font-size: 20px; padding: 14px 16px; border-radius: 12px;
+    border: 1px solid #ffffff2a; background: #ffffff10; color: inherit; width: min(80vw, 340px); }
+  button { font: inherit; font-size: 18px; padding: 14px 20px; border-radius: 12px; border: 0;
+    background: #e9edf5; color: #05060a; font-weight: 600; }
+
+  #pad { position: fixed; inset: 0; display: none; touch-action: none;
+    background:
+      radial-gradient(120% 90% at var(--px) var(--py),
+        hsl(var(--hue) 90% 55% / .55), hsl(var(--hue) 90% 30% / .12) 55%, #05060a 80%);
+    transition: background .05s linear; }
+  #pad.on { display: block; }
+
+  #ring { position: absolute; border: 2px solid hsl(var(--hue) 95% 70% / .9); border-radius: 50%;
+    transform: translate(-50%, -50%); pointer-events: none; }
+
+  #top { position: fixed; top: 0; left: 0; right: 0; padding: env(safe-area-inset-top) 16px 0;
+    display: flex; justify-content: space-between; align-items: center; height: 64px;
+    pointer-events: none; font-variant-numeric: tabular-nums; }
+  #name { font-weight: 700; letter-spacing: .02em; }
+  #standing { opacity: .8; text-align: right; }
+  #standing b { display: block; font-size: 22px; }
+  .lead { color: hsl(48 100% 65%); }
+
+  #hint { position: fixed; bottom: 0; left: 0; right: 0; padding: 16px calc(16px + env(safe-area-inset-left))
+    calc(16px + env(safe-area-inset-bottom)); text-align: center; opacity: .45; font-size: 13px;
+    pointer-events: none; }
+</style>
+</head>
+<body>
+  <div id="join">
+    <h1 style="margin:0;font-size:28px">chromaswarm</h1>
+    <input id="name" type="text" placeholder="Dein Name" autocomplete="off" maxlength="12">
+    <button id="go">Mitspielen</button>
+    <div id="status" style="opacity:.5"></div>
+  </div>
+
+  <div id="pad">
+    <div id="ring"></div>
+    <div id="top">
+      <div id="name-out"></div>
+      <div id="standing"><b>—</b><span>Anteil</span></div>
+    </div>
+    <div id="hint">ziehen = Schwarm · zwei Finger spreizen = Streuung · drehen = Drall · tippen = Impuls</div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

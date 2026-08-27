@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chromaswarm — Beamer</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #05060a; overflow: hidden;
+    font: 14px/1.4 ui-sans-serif, system-ui, sans-serif; color: #e9edf5; }
+  #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+
+  #bars { position: fixed; left: 0; right: 0; bottom: 0; height: 6px;
+    display: flex; gap: 2px; padding: 0 2px 2px; pointer-events: none; }
+  .bar { border-radius: 3px; transition: flex-grow .35s ease; min-width: 2px; }
+
+  #hud { position: fixed; top: 0; left: 0; padding: 14px; display: flex; gap: 10px;
+    align-items: center; background: linear-gradient(#000a, #0000); }
+  #hud.hidden { display: none; }
+  button, select, label.file { background: #ffffff14; color: inherit; border: 1px solid #ffffff24;
+    border-radius: 8px; padding: 6px 11px; font: inherit; cursor: pointer; }
+  button:hover, label.file:hover { background: #ffffff22; }
+  input[type=file] { display: none; }
+  .meta { opacity: .55; }
+
+  #lobby { position: fixed; inset: 0; display: grid; place-content: center; text-align: center;
+    gap: 18px; background: #05060ae0; }
+  #lobby.hidden { display: none; }
+  #lobby h1 { font-size: clamp(28px, 5vw, 64px); margin: 0; letter-spacing: -.02em; }
+  #lobby p { margin: 0; opacity: .6; font-size: clamp(14px, 1.5vw, 20px); }
+  #lobby-url { font-family: ui-monospace, monospace; font-size: clamp(20px, 3.5vw, 44px);
+    padding: 14px 26px; border: 1px solid #ffffff2a; border-radius: 14px; display: inline-block; }
+</style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div id="bars"></div>
+
+  <div id="hud">
+    <button id="btn-mic">Mikrofon</button>
+    <label class="file">Audiodatei<input id="file" type="file" accept="audio/*"></label>
+    <select id="visual-select"></select>
+    <span class="meta">Audio: <span id="audio-label">—</span></span>
+    <span class="meta">Visual: <span id="visual-label">—</span></span>
+    <span class="meta">[h] HUD · [v] Visual · [f] Vollbild</span>
+  </div>
+
+  <div id="lobby">
+    <h1>chromaswarm</h1>
+    <p>Handy ins gleiche WLAN, diese Adresse öffnen:</p>
+    <div id="lobby-url">…</div>
+    <p>Musik läuft — oben links Mikrofon oder Datei wählen.</p>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
