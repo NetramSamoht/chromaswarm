@@ -34,7 +34,7 @@ brauchten ein Ziel, das
 |---|---|---|---|
 | A | **Ziel-Visual** | Ein Zielzustand wird gezeigt, alle steuern das Live-Bild dorthin; Abstand im Parameterraum = Score | Sauber messbar, aber das Spiel wird ein Suchvorgang. Belohnt Präzision, nicht Präsenz. Als *Modus* später interessant. |
 | B | **Revier / Tauziehen** | Jeder hat eine Farbe; wer mehr Fläche hält, führt | **Gewählt.** Siehe unten. |
-| C | **Rhythmus-Duell** | Treffer auf den Beat geben Kontrolle über Parameter | Sehr partytauglich, koppelt aber Spielspaß an Timing-Skill. Baut auf B auf, sobald B trägt. |
+| C | **Rhythmus-Duell** | Treffer auf den Beat geben Kontrolle über Parameter | Sehr partytauglich, koppelt aber Spielspaß an Timing-Skill. **Wurde später in einer stärkeren Fassung wieder aufgegriffen — siehe [VARIANTE-RHYTHMUS.md](VARIANTE-RHYTHMUS.md).** |
 | D | **Kooperativ + Saboteur** | Alle stimmen auf Harmonie, einer auf Chaos | Braucht viele Leute und eine Abstimmungsphase. Ein anderes Spiel, nicht dieses. |
 
 ### Warum B
