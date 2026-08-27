@@ -34,6 +34,8 @@ Tasten auf dem Display: `h` HUD aus, `v` Visual wechseln, `f` Vollbild.
 | Zwei Finger spreizen | `spread` | **eng** = kräftige Farbe, kleine Fläche · **weit** = blasse Farbe, große Fläche |
 | Zwei Finger drehen | `spin` | Drall, verwirbelt fremde Farbe |
 | Tippen | `burst` | Impuls; auf dem Beat am stärksten |
+| Farbkreis antippen | `color` | Malfarbe wählen (nur von `kaleidoscope` genutzt) |
+| Achsen +/− | `axes` | Anzahl Spiegelachsen (nur von `kaleidoscope` genutzt) |
 
 Der Spread-Regler ist der eigentliche Spielkern: **Dichte gegen Fläche.**
 Dicht überschreibt gegnerische Farbe, breit deckt mehr ab, hält aber schlechter.
@@ -96,6 +98,11 @@ Mitgeliefert:
   Partikel splatten Farbe und Bewegung ins Feld.
 - **`blobs`** — bewusst simpel, Canvas2D, ~100 Zeilen. Existiert als lesbare
   Referenz und als Beweis, dass die Naht hält.
+- **`kaleidoscope`** — testweise. Jeder Strich wird `axes`-fach um die Bildmitte
+  gespiegelt (Diedergruppe), Farbe ist frei aus einer geteilten Palette wählbar
+  statt fester Spieler-Hue. Punkte gibt's nur für Farben, die kein anderer
+  Spieler gerade auch benutzt, mit abnehmendem Grenzertrag pro Farbe — siehe
+  [docs/ENTSCHEIDUNGEN.md, ADR-013](docs/ENTSCHEIDUNGEN.md).
 
 ## Bekannte Grenzen dieses Prototyps
 

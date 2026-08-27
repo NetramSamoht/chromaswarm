@@ -36,9 +36,25 @@
   #standing b { display: block; font-size: 22px; }
   .lead { color: hsl(48 100% 65%); }
 
-  #hint { position: fixed; bottom: 0; left: 0; right: 0; padding: 16px calc(16px + env(safe-area-inset-left))
-    calc(16px + env(safe-area-inset-bottom)); text-align: center; opacity: .45; font-size: 13px;
+  #hint { position: fixed; bottom: 0; left: 0; right: 0; padding: 8px calc(16px + env(safe-area-inset-left))
+    calc(8px + env(safe-area-inset-bottom)); text-align: center; opacity: .45; font-size: 12px;
     pointer-events: none; }
+
+  /* Colour + axis controls: a docked strip above the hint, on top of #pad
+     but not part of it, so taps here never register as a swarm gesture. */
+  #controls { position: fixed; left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom));
+    z-index: 5; display: none; flex-direction: column; gap: 10px; align-items: center;
+    padding: 10px calc(12px + env(safe-area-inset-left)) 4px; touch-action: manipulation; }
+  #controls.on { display: flex; }
+  #palette { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 340px; }
+  .swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #ffffff30; padding: 0; }
+  .swatch.active { border-color: #fff; transform: scale(1.18); }
+  #axes { display: flex; align-items: center; gap: 12px; background: #ffffff12; border-radius: 999px;
+    padding: 4px; }
+  #axes button { width: 34px; height: 34px; border-radius: 50%; padding: 0; font-size: 19px;
+    line-height: 1; background: #ffffff1c; color: inherit; }
+  #axes-value { min-width: 60px; text-align: center; font-size: 13px; opacity: .85;
+    font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -55,7 +71,16 @@
       <div id="name-out"></div>
       <div id="standing"><b>—</b><span>Anteil</span></div>
     </div>
-    <div id="hint">ziehen = Schwarm · zwei Finger spreizen = Streuung · drehen = Drall · tippen = Impuls</div>
+    <div id="hint">ziehen = Schwarm · spreizen = Streuung · drehen = Drall · tippen = Impuls</div>
+  </div>
+
+  <div id="controls">
+    <div id="palette"></div>
+    <div id="axes">
+      <button id="axes-minus" aria-label="weniger Achsen">−</button>
+      <span id="axes-value">6-fach</span>
+      <button id="axes-plus" aria-label="mehr Achsen">+</button>
+    </div>
   </div>
 
   <script type="module" src="./main.js"></script>

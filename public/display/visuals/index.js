@@ -2,8 +2,9 @@
 // visual cannot take the whole display down.
 
 export const VISUALS = [
-  { id: 'fluid-swarm', label: 'Fluid Swarm', load: () => import('./fluidSwarm.js') },
-  { id: 'blobs',       label: 'Blobs (2D reference)', load: () => import('./blobs.js') }
+  { id: 'fluid-swarm',  label: 'Fluid Swarm', load: () => import('./fluidSwarm.js') },
+  { id: 'blobs',        label: 'Blobs (2D reference)', load: () => import('./blobs.js') },
+  { id: 'kaleidoscope', label: 'Kaleidoscope', load: () => import('./kaleidoscope.js') }
 ];
 
 export const DEFAULT_VISUAL = 'fluid-swarm';

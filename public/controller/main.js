@@ -1,7 +1,7 @@
 // Phone controller. Turns raw touches into the normalised input the protocol
 // defines. Deliberately dumb: no game rules live here.
 
-import { MSG } from '../shared/protocol.js';
+import { MSG, COLOR_PALETTE, AXES_MIN, AXES_MAX, nearestPaletteIndex } from '../shared/protocol.js';
 
 const joinView = document.getElementById('join');
 const pad = document.getElementById('pad');
@@ -10,13 +10,49 @@ const nameInput = document.getElementById('name');
 const status = document.getElementById('status');
 const nameOut = document.getElementById('name-out');
 const standing = document.getElementById('standing');
+const controls = document.getElementById('controls');
+const paletteEl = document.getElementById('palette');
+const axesValueEl = document.getElementById('axes-value');
 
 const SEND_HZ = 30;
 const TAP_MS = 220;
 const TAP_SLOP = 14; // px
 
-const input = { x: 0.5, y: 0.5, spread: 0.5, spin: 0, burst: 0 };
+const input = { x: 0.5, y: 0.5, spread: 0.5, spin: 0, burst: 0, color: 0, axes: 0.33 };
 let socket = null, me = null, dirty = true;
+
+// ------------------------------------------------------------------ palette + axes
+// These two are relevant only to the kaleidoscope visual, but the controller
+// doesn't (and shouldn't) know which visual is live on the beamer — it just
+// always offers the full gesture vocabulary and lets the display's active
+// visual pick what it needs from FrameState, same as spread/spin/burst.
+const swatches = COLOR_PALETTE.map((hue, i) => {
+  const b = document.createElement('button');
+  b.className = 'swatch';
+  b.style.background = `hsl(${Math.round(hue * 360)}deg 90% 55%)`;
+  b.setAttribute('aria-label', `Farbe ${i + 1}`);
+  b.onclick = () => selectColor(i);
+  paletteEl.appendChild(b);
+  return b;
+});
+
+function selectColor(i) {
+  input.color = i / (COLOR_PALETTE.length - 1);
+  dirty = true;
+  for (const s of swatches) s.classList.toggle('active', s === swatches[i]);
+}
+selectColor(0);
+
+let axesCount = 6;
+function setAxes(n) {
+  axesCount = Math.max(AXES_MIN, Math.min(AXES_MAX, n));
+  input.axes = (axesCount - AXES_MIN) / (AXES_MAX - AXES_MIN);
+  axesValueEl.textContent = `${axesCount}-fach`;
+  dirty = true;
+}
+document.getElementById('axes-minus').onclick = () => setAxes(axesCount - 1);
+document.getElementById('axes-plus').onclick = () => setAxes(axesCount + 1);
+setAxes(6);
 
 nameInput.value = localStorage.getItem('chromaswarm.name') || '';
 
@@ -41,6 +77,10 @@ function connect(name) {
       nameOut.textContent = m.name;
       joinView.classList.add('hidden');
       pad.classList.add('on');
+      controls.classList.add('on');
+      // Default to the palette swatch nearest this player's assigned hue, so
+      // players don't accidentally all start parked on the same colour.
+      selectColor(nearestPaletteIndex(m.hue));
       navigator.wakeLock?.request('screen').catch(() => {});
       render();
     }

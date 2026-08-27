@@ -86,7 +86,7 @@ function connect() {
         seen.add(p.id);
         const existing = byId.get(p.id);
         if (existing) Object.assign(existing, { hue: p.hue, symmetry: p.symmetry, name: p.name });
-        else byId.set(p.id, { ...p, input: { x: 0.5, y: 0.5, spread: 0.5, spin: 0, burst: 0 } });
+        else byId.set(p.id, { ...p, input: { x: 0.5, y: 0.5, spread: 0.5, spin: 0, burst: 0, color: 0, axes: 0.33 } });
       }
       for (const id of [...byId.keys()]) if (!seen.has(id)) byId.delete(id);
       state.players = [...byId.values()];
@@ -101,6 +101,8 @@ function connect() {
       p.input.y = m.input.y;
       p.input.spread = m.input.spread;
       p.input.spin = m.input.spin;
+      p.input.color = m.input.color;
+      p.input.axes = m.input.axes;
       // A tap arrives as burst=1; the loop is what decays it.
       if (m.input.burst > p.input.burst) p.input.burst = m.input.burst;
     }

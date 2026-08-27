@@ -424,17 +424,26 @@ export default {
       gl.blendFunc(gl.ONE, gl.ONE);
       gl.bindVertexArray(particleVAO);
 
-      // Splat additively straight onto the current fields.
+      // Velocity keeps summing — many particles pushing the same way should add up.
+      gl.blendEquation(gl.FUNC_ADD);
       gl.useProgram(programs.pVel.program);
       gl.bindFramebuffer(gl.FRAMEBUFFER, velocity.read.fbo);
       gl.viewport(0, 0, velocity.width, velocity.height);
       gl.drawArrays(gl.POINTS, 0, count);
 
+      // Dye uses MAX, not ADD. A tight swarm packs ~220 particles into a few
+      // pixels; additive blending there blew dye density past 10x within a
+      // couple of frames and the ACES tonemap flattens any such overexposure
+      // to white regardless of hue. MAX keeps each pixel at the strongest
+      // contribution it has seen recently (decaying via dissipation between
+      // hits) instead of summing every overlapping particle.
+      gl.blendEquation(gl.MAX);
       gl.useProgram(programs.pDye.program);
       gl.bindFramebuffer(gl.FRAMEBUFFER, dye.read.fbo);
       gl.viewport(0, 0, dye.width, dye.height);
       gl.drawArrays(gl.POINTS, 0, count);
 
+      gl.blendEquation(gl.FUNC_ADD);
       gl.disable(gl.BLEND);
       gl.bindVertexArray(null);
     }

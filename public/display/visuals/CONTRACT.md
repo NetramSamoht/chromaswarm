@@ -40,7 +40,9 @@ state = {
         x, y,    // 0..1 attractor position, already in canvas space
         spread,  // 0..1  tight/saturated .. wide/pale
         spin,    // -1..1 vorticity
-        burst    // 0..1  impulse envelope, already decayed by the game loop
+        burst,   // 0..1  impulse envelope, already decayed by the game loop
+        color,   // 0..1  picked palette swatch, see shared/protocol.js COLOR_PALETTE
+        axes     // 0..1  mirror-axis count, see shared/protocol.js axesFromNorm()
       }
     }
   ],
@@ -52,6 +54,11 @@ state = {
   }
 }
 ```
+
+Not every visual needs every input field — `fluid-swarm` and `blobs` never read `color`/`axes`
+because their colour is the player's fixed identity hue, not a pick. That's fine: the controller
+always sends the full shape (see `shared/protocol.js` `INPUT_SHAPE`), a visual just ignores what
+it doesn't need.
 
 ## `territory()`
 

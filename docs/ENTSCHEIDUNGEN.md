@@ -191,3 +191,40 @@ keine Raumcodes, kein Rejoin nach Verbindungsabbruch (Seite neu laden).
 **Konsequenz.** Der Server ist ~130 Zeilen und hat eine einzige Abhängigkeit
 (`ws`). Mehrere gleichzeitige Partien auf einem Server gehen nicht — dafür
 startet man einen zweiten Prozess auf einem anderen Port.
+
+---
+
+## ADR-013 — `kaleidoscope`: gespiegelte Striche statt Simulation, geteilte Farbpalette statt Spieler-Hue
+
+**Kontext.** Beide bestehenden Visuals brauchten Nacharbeit, um gut auszusehen
+(siehe Whiteout-Fix an fluid-swarm und den Feedback-Warp an blobs) — Schönheit
+war etwas, das erkämpft werden musste. Gesucht: ein Visual, das strukturell
+kaum hässlich werden kann. Testweise implementiert, noch nicht durchgespielt.
+
+**Entscheidung.** Symmetrie statt Simulation. Jeder Spielerstrich wird um die
+gemeinsame Bildmitte `axes`-fach rotiert und zusätzlich gespiegelt (Diedergruppe,
+klassischer Papier-Kaleidoskop-Trick) — fast jede Eingabe ergibt ein stimmiges
+Mandala, weil die Geometrie die Arbeit übernimmt, nicht das Timing oder die
+Fingerfertigkeit. Dazu eine geteilte, diskrete Farbpalette (`COLOR_PALETTE`,
+10 Farbtöne) statt der festen Spieler-Identitäts-Hue: Spieler wählen ihre
+Malfarbe selbst, statt sie zugewiesen zu bekommen.
+
+**Scoring.** Eine Farbe zahlt nur aus, solange genau ein Spieler sie aktiv
+einsetzt (`usage` klingt ab, kein „einmal beansprucht, für immer gehalten“ —
+konsistent mit ADR-008). Sobald ein zweiter Spieler dieselbe Farbe berührt,
+zahlt sie für niemanden mehr, bis sie wieder abklingt: Eine fremde Farbe zu
+kopieren zerstört ihren Wert, statt ihn zu stehlen. Jede Farbe hat zusätzlich
+abnehmenden Grenzertrag (`USAGE_CAP`, Reinhard-artige Sättigung) — die fünfte
+Einheit derselben Farbe bringt kaum noch etwas, die erste Einheit einer neuen
+Farbe viel. Das macht Streuen über viele Farben zur besseren Strategie als
+eine Farbe vollzumalen, ganz ohne einen separaten „Diversität"-Bonusterm.
+
+**Konsequenz.** `color` und `axes` sind zwei neue Felder in `INPUT_SHAPE`
+(`shared/protocol.js`), dauerhaft im Gestenvokabular des Handys — nicht nur
+sichtbar, wenn `kaleidoscope` aktiv ist, weil der Controller laut ADR-002
+nicht wissen soll, welches Visual gerade läuft. `fluid-swarm` und `blobs`
+ignorieren die Felder einfach (siehe `CONTRACT.md`). Kein 4-Spieler-Limit wie
+bei fluid-swarm, weil hier kein Vier-Kanal-Dye-Feld gezählt wird, sondern pro
+Farbe ein `Map`-Eintrag pro Spieler. Offen: ob die Konstanten (`USAGE_DECAY`,
+`USAGE_CAP`, `USAGE_THRESHOLD`, Palettengröße) nach echtem Spieltest noch
+stimmen — sie sind aktuell geschätzt, nicht getestet.

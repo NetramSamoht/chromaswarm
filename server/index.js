@@ -94,6 +94,8 @@ wss.on('connection', (sock) => {
       if (Number.isFinite(m.spread)) i.spread = clamp01(m.spread);
       if (Number.isFinite(m.spin)) i.spin = Math.max(-1, Math.min(1, m.spin));
       if (Number.isFinite(m.burst)) i.burst = clamp01(m.burst);
+      if (Number.isFinite(m.color)) i.color = clamp01(m.color);
+      if (Number.isFinite(m.axes)) i.axes = clamp01(m.axes);
       send(display, { t: MSG.PLAYER_INPUT, id: player.id, input: i });
       return;
     }
