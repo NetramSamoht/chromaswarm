@@ -52,6 +52,7 @@ Dicht überschreibt gegnerische Farbe, breit deckt mehr ab, hält aber schlechte
 
 - **[docs/KONZEPT.md](docs/KONZEPT.md)** — der Denkweg: welche Spielrahmen und Visual-Engines erwogen wurden, was gewählt wurde und warum, was bewusst fehlt
 - **[docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md)** — jede Entscheidung einzeln: Kontext, Entscheidung, Konsequenz (inkl. der Kosten)
+- **[docs/VARIANTE-RHYTHMUS.md](docs/VARIANTE-RHYTHMUS.md)** — offene Alternative: Tippen im Beat schaltet die Audioreaktivität überhaupt erst frei. Noch nicht gebaut, inkl. Latenz-Risiko und Testplan
 - **[docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md)** — Schichten, Datenfluss, wie das Fluid-Visual intern arbeitet
 - **[public/display/visuals/CONTRACT.md](public/display/visuals/CONTRACT.md)** — die Plugin-Schnittstelle für neue Visuals
 
