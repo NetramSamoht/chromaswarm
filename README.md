@@ -48,6 +48,13 @@ Dicht überschreibt gegnerische Farbe, breit deckt mehr ab, hält aber schlechte
 - Neben der Farbe hat jeder Spieler eine **n-zählige Partikelform** als Signatur —
   wichtig bei Farbfehlsichtigkeit und bei vermischtem Bild.
 
+## Dokumentation
+
+- **[docs/KONZEPT.md](docs/KONZEPT.md)** — der Denkweg: welche Spielrahmen und Visual-Engines erwogen wurden, was gewählt wurde und warum, was bewusst fehlt
+- **[docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md)** — jede Entscheidung einzeln: Kontext, Entscheidung, Konsequenz (inkl. der Kosten)
+- **[docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md)** — Schichten, Datenfluss, wie das Fluid-Visual intern arbeitet
+- **[public/display/visuals/CONTRACT.md](public/display/visuals/CONTRACT.md)** — die Plugin-Schnittstelle für neue Visuals
+
 ## Architektur
 
 ```
@@ -87,7 +94,7 @@ Mitgeliefert:
 
 - **`fluid-swarm`** — die eigentliche Idee. GPU-Fluidsimulation (WebGL2), CPU-Schwarm,
   Partikel splatten Farbe und Bewegung ins Feld.
-- **`blobs`** — bewusst simpel, Canvas2D, ~120 Zeilen. Existiert als lesbare
+- **`blobs`** — bewusst simpel, Canvas2D, ~100 Zeilen. Existiert als lesbare
   Referenz und als Beweis, dass die Naht hält.
 
 ## Bekannte Grenzen dieses Prototyps
