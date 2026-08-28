@@ -36,6 +36,8 @@ Tasten auf dem Display: `h` HUD aus, `v` Visual wechseln, `f` Vollbild.
 | Tippen | `burst` | Impuls; auf dem Beat am stärksten |
 | Farbkreis antippen | `color` | Malfarbe wählen (nur von `kaleidoscope` genutzt) |
 | Achsen +/− | `axes` | Anzahl Spiegelachsen (nur von `kaleidoscope` genutzt) |
+| Pinsel antippen | `shape` | Rauch/Linie/Form/Funken (nur von `kaleidoscope` genutzt) |
+| Trigger antippen | `trigger` | Immer/Bass/Mitten/Höhen (nur von `kaleidoscope` genutzt) |
 
 Der Spread-Regler ist der eigentliche Spielkern: **Dichte gegen Fläche.**
 Dicht überschreibt gegnerische Farbe, breit deckt mehr ab, hält aber schlechter.
@@ -101,9 +103,11 @@ Mitgeliefert:
   Referenz und als Beweis, dass die Naht hält.
 - **`kaleidoscope`** — testweise. Jeder Strich wird `axes`-fach um die Bildmitte
   gespiegelt (Diedergruppe), Farbe ist frei aus einer geteilten Palette wählbar
-  statt fester Spieler-Hue. Punkte gibt's nur für Farben, die kein anderer
-  Spieler gerade auch benutzt, mit abnehmendem Grenzertrag pro Farbe — siehe
-  [docs/ENTSCHEIDUNGEN.md, ADR-013](docs/ENTSCHEIDUNGEN.md).
+  statt fester Spieler-Hue. Zusätzlich unabhängig wählbar: `shape` (Rauch/Linie/
+  Form/Funken) und `trigger` (Immer/Bass/Mitten/Höhen — malt nur, wenn das Band
+  laut genug ist). Punkte gibt's nur für Farben, die kein anderer Spieler gerade
+  auch benutzt, mit abnehmendem Grenzertrag pro Farbe — siehe
+  [docs/ENTSCHEIDUNGEN.md, ADR-013/014](docs/ENTSCHEIDUNGEN.md).
 
 ## Bekannte Grenzen dieses Prototyps
 

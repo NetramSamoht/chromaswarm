@@ -55,6 +55,11 @@
     line-height: 1; background: #ffffff1c; color: inherit; }
   #axes-value { min-width: 60px; text-align: center; font-size: 13px; opacity: .85;
     font-variant-numeric: tabular-nums; }
+
+  .pillgroup { display: flex; gap: 4px; background: #ffffff12; border-radius: 999px; padding: 4px; }
+  .pill { font-size: 12px; padding: 8px 12px; border-radius: 999px; background: transparent;
+    color: #e9edf5c0; font-weight: 500; }
+  .pill.active { background: hsl(var(--hue) 80% 55%); color: #05060a; }
 </style>
 </head>
 <body>
@@ -81,6 +86,8 @@
       <span id="axes-value">6-fach</span>
       <button id="axes-plus" aria-label="mehr Achsen">+</button>
     </div>
+    <div id="shapes" class="pillgroup"></div>
+    <div id="triggers" class="pillgroup"></div>
   </div>
 
   <script type="module" src="./main.js"></script>

@@ -42,7 +42,9 @@ state = {
         spin,    // -1..1 vorticity
         burst,   // 0..1  impulse envelope, already decayed by the game loop
         color,   // 0..1  picked palette swatch, see shared/protocol.js COLOR_PALETTE
-        axes     // 0..1  mirror-axis count, see shared/protocol.js axesFromNorm()
+        axes,    // 0..1  mirror-axis count, see shared/protocol.js axesFromNorm()
+        shape,   // 0..1  brush type, see shared/protocol.js BRUSH_SHAPES
+        trigger  // 0..1  gating frequency band, see shared/protocol.js TRIGGER_BANDS
       }
     }
   ],

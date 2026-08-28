@@ -228,3 +228,48 @@ bei fluid-swarm, weil hier kein Vier-Kanal-Dye-Feld gezählt wird, sondern pro
 Farbe ein `Map`-Eintrag pro Spieler. Offen: ob die Konstanten (`USAGE_DECAY`,
 `USAGE_CAP`, `USAGE_THRESHOLD`, Palettengröße) nach echtem Spieltest noch
 stimmen — sie sind aktuell geschätzt, nicht getestet.
+
+---
+
+## ADR-014 — `shape` + `trigger`: Pinsel und Farbe getrennt wählbar, statt Farbe = fixer Effekt
+
+**Kontext.** Nach dem ersten Test von `kaleidoscope`: Steuerung macht Spaß,
+aber die Anfrage war „jede Farbe soll auch einen Effekt bekommen", „mehr
+Variation", „gerade Linien und feste Strukturen zeichnen können" und „ein
+Frequenzband als Trigger, damit Teile nur an bestimmten Stellen im Track
+sichtbar werden". Wörtlich gelesen hieße das: Farbe *bestimmt* den Effekt fest.
+
+**Entscheidung.** Stattdessen zwei weitere unabhängige Felder,
+`shape` (`BRUSH_SHAPES`: smoke/line/polygon/spark) und `trigger`
+(`TRIGGER_BANDS`: always/bass/mid/high), zusätzlich zu `color` und `axes` —
+ein Spieler kombiniert alle vier frei, statt dass eine Farbe fest an einen
+Effekt gekoppelt ist. Das ist mehr Freiheit als angefragt; falls eine feste
+Zuordnung tatsächlich gewünscht war, ist sie eine reine UI-Frage (Presets
+statt vier getrennter Regler), das Datenmodell bräuchte dafür keine Änderung.
+
+**`shape`** wechselt, was ein Strich zeichnet, nicht wie er gefärbt ist:
+`smoke` (die ursprüngliche Orbit-Wolke), `line` (ein gezeichnetes Band entlang
+der letzten ~40 geglätteten Positionen — die „geraden Linien"), `polygon`
+(ein starrer rotierender Stern, `axes` als Zackenzahl — die „festen
+Strukturen"), `spark` (audioreaktiv verstreute Punkte).
+
+**`trigger`** blendet einen Strich erst ein, wenn `audio.bass`/`mid`/`high`
+eine Schwelle überschreitet (`TRIGGER_THRESHOLD`/`TRIGGER_SOFTNESS`), statt
+ihn hart an/auszuschalten — fühlt sich weniger wie ein Bug an. Wertung ist
+konsequent daran gekoppelt: `usage` läuft nur mit, während der Strich
+sichtbar ist, sonst würde „male etwas Verstecktes" keinen Sinn ergeben.
+
+**Rotation.** Bonusbeobachtung aus demselben Gespräch: Die feste
+Drehrichtung im Feedback-Warp war nie eine Entscheidung, nur eine
+unhinterfragte Konstante. Jetzt randomisiert `spinDir` bei jedem Laden, und
+die vorhandene `spin`-Geste (Zwei-Finger-Drehen, bereits Teil des
+Gestenvokabulars) steuert zusätzlich per gemitteltem `globalSpin` die
+gemeinsame Rotation — kein neuer Regler, keine Tastatur-Taste auf dem Display
+(würde gegen `CONTRACT.md`s „kein DOM-Zugriff im Visual" verstoßen), sondern
+Wiederverwendung einer Geste, die inhaltlich sowieso zu „drehen" passt.
+
+**Konsequenz.** Vier unabhängige Wähler auf dem Handy (`color`, `axes`,
+`shape`, `trigger`) statt zwei — mehr Bildschirmfläche für Controls, mehr
+Kombinationen. Offen: ob vier getrennte Regler auf einem Handy-Bildschirm zu
+viel sind: noch nicht mit echten Nutzern getestet, nur mit simulierten
+Eingaben.
